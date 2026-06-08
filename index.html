@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOL HOUSE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:ital,wght@0,300;0,400;1,300&family=Barlow+Condensed:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --cream:#F0EAE0;
+  --warm:#C4A882;
+  --stone:#8C7B6B;
+  --dark:#1A1714;
+  --mid:#2D2622;
+  --gold:#B89B76;
+  --milk:#FAF7F2;
+}
+
+html{scroll-behavior:auto}
+body{
+  background:var(--dark);
+  color:var(--cream);
+  font-family:'IBM Plex Mono',monospace;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* grain */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;
+  opacity:.032;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+/* cursor */
+#cur{
+  position:fixed;width:10px;height:10px;
+  background:var(--warm);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:difference;
+  transition:transform .1s;
+}
+#cur-ring{
+  position:fixed;width:40px;height:40px;
+  border:1px solid rgba(196,168,130,.4);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+}
+
+/* ══ NAV ══ */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:800;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:32px 48px;
+  transition:padding .5s;
+}
+#nav.compact{padding:18px 48px;background:rgba(26,23,20,.85);backdrop-filter:blur(12px);}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;font-size:1.3rem;
+  letter-spacing:.3em;color:var(--cream);text-decoration:none;
+}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{
+  font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--cream);text-decoration:none;opacity:.5;transition:opacity .2s;
+}
+.nav-links a:hover{opacity:1;}
+.nav-ham{display:none;flex-direction:column;gap:5px;cursor:none;}
+.nav-ham span{display:block;width:22px;height:1px;background:var(--cream);}
+
+/* ══ HERO — PINNED SCROLL SEQUENCE ══ */
+#hero-pin{height:500vh;}/* scroll distance for pinned section */
+#hero-sticky{
+  position:sticky;top:0;height:100svh;overflow:hidden;
+}
+
+.hero-bg{
+  position:absolute;inset:0;
+  background:url('cafe1.png') center/cover no-repeat;
+  transform-origin:center;
+  will-change:transform;
+}
+.hero-tint{
+  position:absolute;inset:0;
+  background:rgba(26,23,20,.45);
+  transition:opacity .1s;
+}
+
+/* giant wordmark — starts centered, moves up */
+.hero-word{
+  position:absolute;z-index:3;
+  left:0;right:0;
+  display:flex;flex-direction:column;
+  align-items:center;
+  top:50%;transform:translateY(-50%);
+  will-change:transform,opacity;
+}
+.hero-word-sol,
+.hero-word-house{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(7rem,22vw,22rem);
+  letter-spacing:-.01em;line-height:.85;
+  color:var(--cream);
+  display:block;
+  mix-blend-mode:screen;
+}
+
+/* bottom bar — fades in during pin */
+.hero-foot{
+  position:absolute;bottom:0;left:0;right:0;z-index:4;
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  align-items:end;
+  padding:28px 48px 36px;
+  border-top:1px solid rgba(240,234,224,.1);
+  opacity:0;will-change:opacity,transform;transform:translateY(20px);
+}
+.hf-col{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.9;color:rgba(240,234,224,.55);}
+.hf-col strong{color:var(--cream);font-weight:400;}
+.hf-col--mid{text-align:center;}
+.hf-col--right{text-align:right;}
+.hf-badge{
+  display:inline-block;
+  font-family:'Bebas Neue',sans-serif;font-size:.8rem;letter-spacing:.28em;
+  border:1px solid rgba(240,234,224,.3);padding:9px 20px;color:var(--cream);
+}
+.hf-col--right a{color:var(--warm);text-decoration:underline;text-underline-offset:4px;font-size:.55rem;}
+
+/* scroll indicator */
+.scroll-ind{
+  position:absolute;bottom:42px;left:50%;transform:translateX(-50%);
+  z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:1;transition:opacity .4s;
+}
+.scroll-ind.hidden{opacity:0;}
+.scroll-ind span{font-size:.5rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(240,234,224,.4);}
+.scroll-line{width:1px;height:44px;background:linear-gradient(to bottom,rgba(240,234,224,.4),transparent);animation:pulse 2s infinite;}
+
+/* ══ TICKER ══ */
+.ticker{background:var(--warm);overflow:hidden;padding:11px 0;}
+.t-track{
+  display:flex;white-space:nowrap;gap:0;
+  animation:ticker 20s linear infinite;width:max-content;
+}
+.t-track span{
+  font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.2em;
+  color:var(--dark);padding:0 40px;
+}
+.t-track .sep{color:rgba(26,23,20,.3);padding:0 4px;}
+
+/* ══ ABOUT — WORD REVEAL + PARALLAX ══ */
+#about{
+  background:var(--cream);
+  display:grid;grid-template-columns:1fr 1fr;
+  min-height:100svh;overflow:hidden;
+}
+.ab-img{position:relative;overflow:hidden;}
+.ab-img img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  will-change:transform;transform:scale(1.12) translateY(0px);
+}
+.ab-text{
+  padding:88px 64px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  color:var(--dark);
+}
+.ab-idx{font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--stone);}
+.ab-heading{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3.5rem,6.5vw,7rem);
+  letter-spacing:.015em;line-height:.9;
+  color:var(--dark);
+}
+
+/* word-reveal: each word wrapped in span.wr */
+.word-reveal .wr{
+  display:inline-block;overflow:hidden;
+  margin-right:.25em;
+}
+.word-reveal .wr span{
+  display:inline-block;
+  transform:translateY(110%);
+  transition:transform .7s cubic-bezier(.16,1,.3,1);
+}
+.word-reveal.fired .wr span{transform:translateY(0);}
+.word-reveal .wr:nth-child(1) span{transition-delay:.0s}
+.word-reveal .wr:nth-child(2) span{transition-delay:.06s}
+.word-reveal .wr:nth-child(3) span{transition-delay:.12s}
+.word-reveal .wr:nth-child(4) span{transition-delay:.18s}
+.word-reveal .wr:nth-child(5) span{transition-delay:.24s}
+.word-reveal .wr:nth-child(6) span{transition-delay:.30s}
+.word-reveal .wr:nth-child(7) span{transition-delay:.36s}
+.word-reveal .wr:nth-child(8) span{transition-delay:.42s}
+.word-reveal .wr:nth-child(9) span{transition-delay:.48s}
+.word-reveal .wr:nth-child(10) span{transition-delay:.54s}
+
+.ab-body{
+  font-size:.7rem;line-height:2;letter-spacing:.04em;color:var(--stone);
+  max-width:380px;text-align:justify;
+  border-top:1px solid rgba(26,23,20,.12);padding-top:28px;
+  opacity:0;transform:translateY(24px);
+  transition:opacity .9s .2s,transform .9s .2s;
+}
+.ab-body.in{opacity:1;transform:none;}
+.ab-stats{
+  display:flex;gap:48px;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .9s .4s,transform .9s .4s;
+}
+.ab-stats.in{opacity:1;transform:none;}
+.stat-n{
+  font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:.02em;
+  color:var(--dark);line-height:1;
+}
+.stat-l{font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--stone);margin-top:4px;}
+
+/* ══ MENU — PINNED SEQUENCE ══ */
+#menu-pin{height:450vh;}
+#menu-sticky{
+  position:sticky;top:0;height:100svh;overflow:hidden;
+  background:var(--dark);display:flex;align-items:center;
+}
+
+.menu-bg-num{
+  position:absolute;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(18rem,40vw,38rem);
+  color:rgba(240,234,224,.025);
+  letter-spacing:-.02em;line-height:1;
+  top:50%;transform:translateY(-50%);
+  right:-2vw;
+  pointer-events:none;user-select:none;
+  will-change:transform;
+}
+
+.menu-inner{
+  width:100%;padding:0 48px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+}
+
+.menu-left{}
+.menu-section-label{
+  font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--warm);margin-bottom:20px;
+}
+.menu-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4rem,9vw,9rem);letter-spacing:.01em;line-height:.88;
+  color:var(--cream);margin-bottom:40px;
+}
+
+/* stacked menu items — each slides in from below */
+.menu-list{list-style:none;}
+.menu-item{
+  display:grid;grid-template-columns:36px 1fr auto;gap:16px;
+  align-items:baseline;
+  border-bottom:1px solid rgba(240,234,224,.08);
+  padding:16px 0;
+  will-change:transform,opacity;
+  transform:translateX(-30px);opacity:0;
+  transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .6s;
+}
+.menu-item.in{transform:translateX(0);opacity:1;}
+.mi-num{font-size:.52rem;letter-spacing:.18em;color:var(--stone);}
+.mi-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(1.4rem,2.5vw,2.2rem);letter-spacing:.04em;color:var(--cream);
+}
+.mi-tag{font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--stone);}
+
+.menu-right{
+  position:relative;height:60svh;overflow:hidden;
+}
+/* multiple photos stacked, JS drives which is visible */
+.menu-photo{
+  position:absolute;inset:0;
+  opacity:0;
+  transform:scale(1.06);
+  transition:opacity .7s ease, transform 1.2s ease;
+}
+.menu-photo.active{opacity:1;transform:scale(1);}
+.menu-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.menu-photo-label{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:20px 24px;
+  background:linear-gradient(to top,rgba(26,23,20,.7),transparent);
+  font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--warm);
+}
+
+/* ══ PHOTO SEQUENCE — horizontal drift ══ */
+#seq{
+  background:var(--dark);
+  overflow:hidden;
+  padding:0;
+}
+.seq-inner{
+  display:flex;gap:16px;
+  padding:80px 48px;
+  will-change:transform;
+}
+.seq-item{
+  flex-shrink:0;
+  overflow:hidden;
+  position:relative;
+  will-change:transform;
+}
+.seq-item img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .6s ease;
+}
+.seq-item:hover img{transform:scale(1.04);}
+.seq-item-cap{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:16px 20px;
+  background:linear-gradient(to top,rgba(26,23,20,.7),transparent);
+  font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--warm);
+  opacity:0;transition:opacity .3s;
+}
+.seq-item:hover .seq-item-cap{opacity:1;}
+
+/* ══ EDITORIAL QUOTE — layers move independently ══ */
+#editorial{
+  position:relative;min-height:100svh;overflow:hidden;
+  display:flex;align-items:center;
+}
+.ed-far{/* slowest layer */
+  position:absolute;inset:-20%;
+  background:url('cafe4.png') center/cover no-repeat;
+  will-change:transform;
+}
+.ed-mid{/* medium layer — slight tint panel */
+  position:absolute;inset:0;
+  background:rgba(26,23,20,.6);
+}
+.ed-near{/* text layer — moves fastest */
+  position:relative;z-index:3;
+  width:100%;padding:80px 48px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+}
+.ed-quote{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,6.5vw,7rem);letter-spacing:.01em;line-height:.9;
+  color:var(--cream);
+  will-change:transform;
+}
+.ed-right{}
+.ed-eyebrow{font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:var(--warm);margin-bottom:20px;}
+.ed-rule{width:36px;height:1px;background:var(--warm);margin-bottom:28px;}
+.ed-body{
+  font-size:.68rem;line-height:2.1;letter-spacing:.05em;
+  color:rgba(240,234,224,.6);text-align:justify;margin-bottom:32px;
+}
+.ed-attr{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,234,224,.3);}
+
+/* ══ GALLERY SCROLL STRIP ══ */
+#gallery{background:var(--cream);overflow:hidden;padding:80px 0;}
+.gal-head{
+  padding:0 48px;margin-bottom:48px;
+  display:flex;justify-content:space-between;align-items:flex-end;
+}
+.gal-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.5rem,5.5vw,5.5rem);letter-spacing:.03em;
+  color:var(--dark);
+}
+.gal-handle{font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--stone);}
+
+/* two rows, opposite directions */
+.gal-row{display:flex;gap:12px;padding:0 48px;margin-bottom:12px;width:max-content;}
+.gal-row--a{animation:gRowA 32s linear infinite;}
+.gal-row--b{animation:gRowB 28s linear infinite;}
+.gal-row:hover{animation-play-state:paused;}
+.gal-cell{flex-shrink:0;overflow:hidden;position:relative;}
+.gal-cell img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  filter:saturate(88%);
+  transition:transform .7s ease,filter .7s;
+}
+.gal-cell:hover img{transform:scale(1.05);filter:saturate(100%);}
+
+/* ══ VISIT ══ */
+#visit{
+  background:var(--dark);
+  display:grid;grid-template-columns:1fr 1fr;
+  min-height:70svh;
+}
+.v-left{
+  padding:80px 64px;
+  border-right:1px solid rgba(240,234,224,.07);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.v-heading{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,5.5vw,5.5rem);letter-spacing:.01em;line-height:.9;
+  color:var(--cream);
+}
+.v-address{
+  font-size:.62rem;letter-spacing:.1em;line-height:2.2;
+  text-transform:uppercase;color:rgba(240,234,224,.45);font-style:normal;
+}
+.v-address strong{color:var(--cream);font-weight:400;}
+.v-link{
+  font-size:.52rem;letter-spacing:.25em;text-transform:uppercase;
+  color:var(--warm);text-decoration:underline;text-underline-offset:4px;
+}
+.v-right{padding:80px 64px;display:flex;flex-direction:column;justify-content:space-between;}
+.v-hours-label{font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:var(--stone);}
+.hours-list{list-style:none;margin-top:28px;}
+.hours-list li{
+  display:flex;justify-content:space-between;
+  border-bottom:1px solid rgba(240,234,224,.07);
+  padding:14px 0;
+  font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(240,234,224,.5);
+}
+.hours-list li .day{color:var(--cream);}
+.v-note{font-size:.55rem;letter-spacing:.08em;line-height:1.9;text-transform:uppercase;color:rgba(240,234,224,.25);}
+
+/* ══ CLOSING — scale reveal ══ */
+#closing{
+  position:relative;min-height:100svh;overflow:hidden;
+  display:flex;align-items:flex-end;
+}
+.cl-bg{
+  position:absolute;inset:0;
+  background:url('cafe2.png') center 30%/cover no-repeat;
+  will-change:transform;transform:scale(1.12);
+}
+.cl-tint{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(26,23,20,.92) 0%,rgba(26,23,20,.15) 65%);
+}
+.cl-inner{
+  position:relative;z-index:2;width:100%;
+  padding:0 48px 64px;
+  display:grid;grid-template-columns:1fr auto;
+  align-items:flex-end;gap:40px;
+}
+.cl-word{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(6rem,18vw,18rem);letter-spacing:-.01em;line-height:.85;
+  color:var(--cream);mix-blend-mode:screen;
+  will-change:transform,opacity;
+}
+.cl-right{text-align:right;padding-bottom:10px;}
+.cl-tag{font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--warm);display:block;margin-bottom:10px;}
+.cl-copy{font-size:.6rem;letter-spacing:.1em;line-height:1.9;text-transform:uppercase;color:rgba(240,234,224,.45);}
+
+/* ══ FOOTER ══ */
+footer{
+  background:var(--dark);border-top:1px solid rgba(240,234,224,.07);
+  padding:44px 48px 36px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.ft-left{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,234,224,.22);}
+.ft-links{display:flex;gap:28px;list-style:none;}
+.ft-links a{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,234,224,.32);text-decoration:none;transition:color .2s;}
+.ft-links a:hover{color:var(--cream);}
+.ft-credit{font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(184,155,118,.28);}
+
+/* ══ KEYFRAMES ══ */
+@keyframes pulse{0%,100%{opacity:.4;transform:scaleY(1)}50%{opacity:.8;transform:scaleY(1.1)}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes gRowA{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes gRowB{from{transform:translateX(-50%)}to{transform:translateX(0%)}}
+
+/* ══ MOBILE ══ */
+@media(max-width:768px){
+  #nav{padding:20px 20px;}
+  .nav-links{display:none;}
+  .nav-ham{display:flex;}
+  #hero-pin{height:400vh;}
+  .hero-foot{grid-template-columns:1fr;}
+  #about{grid-template-columns:1fr;}
+  .ab-img{height:55svh;}
+  .ab-text{padding:56px 24px;}
+  #menu-pin{height:380vh;}
+  .menu-inner{grid-template-columns:1fr;gap:40px;padding:0 24px;}
+  .menu-right{height:42svh;}
+  .seq-inner{padding:60px 20px;}
+  .ed-near{grid-template-columns:1fr;gap:40px;padding:60px 24px;}
+  #visit{grid-template-columns:1fr;}
+  .v-left,.v-right{padding:56px 24px;border:none;}
+  .cl-inner{grid-template-columns:1fr;}
+  .cl-right{text-align:left;}
+  footer{flex-direction:column;gap:18px;text-align:center;padding:36px 24px;}
+  .ft-links{flex-wrap:wrap;justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">SOL HOUSE</a>
+  <ul class="nav-links">
+    <li><a href="#about">Story</a></li>
+    <li><a href="#menu-pin">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <div class="nav-ham"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- ══ HERO PIN ══ -->
+<div id="hero-pin">
+  <div id="hero-sticky">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-tint" id="heroTint"></div>
+
+    <div class="hero-word" id="heroWord">
+      <span class="hero-word-sol">SOL</span>
+      <span class="hero-word-house">HOUSE</span>
+    </div>
+
+    <div class="hero-foot" id="heroFoot">
+      <div class="hf-col">
+        <strong>Good Food<br>Good Coffee<br>Good Days</strong><br><br>
+        Open Daily<br>07:00 — 15:00
+      </div>
+      <div class="hf-col hf-col--mid">
+        <span class="hf-badge">Est. 2018</span>
+      </div>
+      <div class="hf-col hf-col--right">
+        <a href="#menu-pin">View the Menu →</a>
+      </div>
+    </div>
+
+    <div class="scroll-ind" id="scrollInd">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="t-track">
+    <span>Nourish</span><span class="sep">—</span>
+    <span>Gather</span><span class="sep">—</span>
+    <span>Slow Mornings</span><span class="sep">—</span>
+    <span>House Roast</span><span class="sep">—</span>
+    <span>Acai Bowls</span><span class="sep">—</span>
+    <span>Seasonal Kitchen</span><span class="sep">—</span>
+    <span>Nourish</span><span class="sep">—</span>
+    <span>Gather</span><span class="sep">—</span>
+    <span>Slow Mornings</span><span class="sep">—</span>
+    <span>House Roast</span><span class="sep">—</span>
+    <span>Acai Bowls</span><span class="sep">—</span>
+    <span>Seasonal Kitchen</span><span class="sep">—</span>
+  </div>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<section id="about">
+  <div class="ab-img" id="abImg">
+    <img src="cafe4.png" id="abImgEl" alt="Sol House interior">
+  </div>
+  <div class="ab-text">
+    <p class="ab-idx">001 / Story</p>
+    <h2 class="ab-heading word-reveal" id="abHead">THE KIND OF PLACE YOU STAY TOO LONG</h2>
+    <p class="ab-body" id="abBody">
+      Sol House was built around one idea — that the best part of the day should happen before noon. A space made of natural fibre, warm plaster, and good light. A menu designed to slow you down. Coffee that earns its price. We built the kind of room that makes people put their phones down — and then pick them straight back up because the bowl is too good not to photograph.
+    </p>
+    <div class="ab-stats" id="abStats">
+      <div><div class="stat-n">07</div><div class="stat-l">Years Open</div></div>
+      <div><div class="stat-n">100%</div><div class="stat-l">Local Suppliers</div></div>
+      <div><div class="stat-n">4.9★</div><div class="stat-l">Google Rating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MENU PIN ══ -->
+<div id="menu-pin">
+  <div id="menu-sticky">
+    <div class="menu-bg-num" id="menuBgNum">01</div>
+    <div class="menu-inner">
+      <div class="menu-left">
+        <p class="menu-section-label">What We Serve</p>
+        <h2 class="menu-title">MENU</h2>
+        <ul class="menu-list" id="menuList">
+          <li class="menu-item" data-photo="0"><span class="mi-num">01</span><span class="mi-name">SOL ACAI BOWL</span><span class="mi-tag">Signature</span></li>
+          <li class="menu-item" data-photo="1"><span class="mi-num">02</span><span class="mi-name">THE GOLDEN HOUR</span><span class="mi-tag">Kitchen</span></li>
+          <li class="menu-item" data-photo="2"><span class="mi-num">03</span><span class="mi-name">SMASHED & SCATTERED</span><span class="mi-tag">All-day</span></li>
+          <li class="menu-item" data-photo="3"><span class="mi-num">04</span><span class="mi-name">BERRY & BLOSSOM</span><span class="mi-tag">Drinks</span></li>
+          <li class="menu-item" data-photo="4"><span class="mi-num">05</span><span class="mi-name">SALTED CARAMEL CLOUD</span><span class="mi-tag">Sweets</span></li>
+          <li class="menu-item" data-photo="5"><span class="mi-num">06</span><span class="mi-name">HOUSE FLAT WHITE</span><span class="mi-tag">Coffee</span></li>
+          <li class="menu-item" data-photo="5"><span class="mi-num">07</span><span class="mi-name">ICED LATTE</span><span class="mi-tag">Coffee</span></li>
+        </ul>
+      </div>
+      <div class="menu-right" id="menuRight">
+        <div class="menu-photo active" id="mp0"><img src="cafe2.png" alt="Acai Bowl"><div class="menu-photo-label">Sol Acai Bowl</div></div>
+        <div class="menu-photo" id="mp1"><img src="cafe5.png" alt="Golden Hour"><div class="menu-photo-label">The Golden Hour</div></div>
+        <div class="menu-photo" id="mp2"><img src="cafe8.png" alt="Avo Toast"><div class="menu-photo-label">Smashed & Scattered</div></div>
+        <div class="menu-photo" id="mp3"><img src="cafe6.png" alt="Smoothie"><div class="menu-photo-label">Berry & Blossom</div></div>
+        <div class="menu-photo" id="mp4"><img src="cafe7.png" alt="Cake"><div class="menu-photo-label">Salted Caramel Cloud</div></div>
+        <div class="menu-photo" id="mp5"><img src="cafe3.png" alt="Coffee"><div class="menu-photo-label">House Coffee</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PHOTO SEQUENCE ══ -->
+<section id="seq">
+  <div class="seq-inner" id="seqInner">
+    <div class="seq-item" style="width:260px;height:370px"><img src="cafe2.png" alt="Acai"><div class="seq-item-cap">Sol Acai Bowl</div></div>
+    <div class="seq-item" style="width:220px;height:300px;margin-top:60px"><img src="cafe3.png" alt="Coffee"><div class="seq-item-cap">House Roast</div></div>
+    <div class="seq-item" style="width:300px;height:420px"><img src="cafe5.png" alt="Burger"><div class="seq-item-cap">Golden Hour</div></div>
+    <div class="seq-item" style="width:240px;height:340px;margin-top:80px"><img src="cafe6.png" alt="Smoothie"><div class="seq-item-cap">Berry & Blossom</div></div>
+    <div class="seq-item" style="width:280px;height:390px;margin-top:20px"><img src="cafe7.png" alt="Cake"><div class="seq-item-cap">Caramel Cloud</div></div>
+    <div class="seq-item" style="width:250px;height:350px;margin-top:60px"><img src="cafe8.png" alt="Avo"><div class="seq-item-cap">Smashed & Scattered</div></div>
+    <div class="seq-item" style="width:290px;height:400px"><img src="cafe4.png" alt="Interior"><div class="seq-item-cap">The Space</div></div>
+    <div class="seq-item" style="width:230px;height:320px;margin-top:50px"><img src="cafe1.png" alt="Interior 2"><div class="seq-item-cap">Good Days</div></div>
+  </div>
+</section>
+
+<!-- ══ EDITORIAL ══ -->
+<section id="editorial">
+  <div class="ed-far" id="edFar"></div>
+  <div class="ed-mid"></div>
+  <div class="ed-near">
+    <blockquote class="ed-quote" id="edQuote">"THE KIND OF PLACE YOU COME FOR ONE HOUR AND STAY FOR THREE"</blockquote>
+    <div class="ed-right">
+      <p class="ed-eyebrow" id="edEye">Featured Review — 2024</p>
+      <div class="ed-rule" id="edRule"></div>
+      <p class="ed-body" id="edBody">We designed Sol House around natural light and natural fibre — rattan, linen, raw plaster. The kind of textures that make you exhale. The menu follows the same logic: unprocessed, unrushed, built around whatever's good that week. We're not interested in trends. We're interested in the moment you take your first sip and decide you're not in a hurry anymore.</p>
+      <p class="ed-attr" id="edAttr">— The Sol House Team</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ GALLERY ══ -->
+<section id="gallery">
+  <div class="gal-head">
+    <h2 class="gal-title" id="galTitle">ON THE TABLE</h2>
+    <span class="gal-handle">@solhouse.cafe</span>
+  </div>
+  <!-- row A — moves left -->
+  <div class="gal-row gal-row--a">
+    <div class="gal-cell" style="width:260px;height:200px"><img src="cafe2.png" alt=""></div>
+    <div class="gal-cell" style="width:200px;height:200px"><img src="cafe3.png" alt=""></div>
+    <div class="gal-cell" style="width:300px;height:200px"><img src="cafe1.png" alt=""></div>
+    <div class="gal-cell" style="width:220px;height:200px"><img src="cafe5.png" alt=""></div>
+    <div class="gal-cell" style="width:260px;height:200px"><img src="cafe2.png" alt=""></div>
+    <div class="gal-cell" style="width:200px;height:200px"><img src="cafe3.png" alt=""></div>
+    <div class="gal-cell" style="width:300px;height:200px"><img src="cafe1.png" alt=""></div>
+    <div class="gal-cell" style="width:220px;height:200px"><img src="cafe5.png" alt=""></div>
+  </div>
+  <!-- row B — moves right -->
+  <div class="gal-row gal-row--b">
+    <div class="gal-cell" style="width:240px;height:200px"><img src="cafe6.png" alt=""></div>
+    <div class="gal-cell" style="width:290px;height:200px"><img src="cafe7.png" alt=""></div>
+    <div class="gal-cell" style="width:210px;height:200px"><img src="cafe8.png" alt=""></div>
+    <div class="gal-cell" style="width:280px;height:200px"><img src="cafe4.png" alt=""></div>
+    <div class="gal-cell" style="width:240px;height:200px"><img src="cafe6.png" alt=""></div>
+    <div class="gal-cell" style="width:290px;height:200px"><img src="cafe7.png" alt=""></div>
+    <div class="gal-cell" style="width:210px;height:200px"><img src="cafe8.png" alt=""></div>
+    <div class="gal-cell" style="width:280px;height:200px"><img src="cafe4.png" alt=""></div>
+  </div>
+</section>
+
+<!-- ══ VISIT ══ -->
+<section id="visit">
+  <div class="v-left">
+    <div>
+      <p class="v-hours-label">Find Us</p>
+      <h2 class="v-heading" id="vHead">COME SIT WITH US</h2>
+    </div>
+    <address class="v-address" id="vAddr">
+      <strong>Sol House</strong><br>
+      12 Shingley Drive<br>
+      Queensland, Australia<br><br>
+      hello@solhouse.com.au<br>
+      (07) 4948 0012
+    </address>
+    <a href="#" class="v-link">Get directions →</a>
+  </div>
+  <div class="v-right">
+    <p class="v-hours-label">Trading Hours</p>
+    <ul class="hours-list" id="hoursList">
+      <li><span class="day">Monday — Friday</span><span>07:00 — 15:00</span></li>
+      <li><span class="day">Saturday</span><span>07:00 — 15:00</span></li>
+      <li><span class="day">Sunday</span><span>07:30 — 14:00</span></li>
+      <li><span class="day">Public Holidays</span><span>08:00 — 13:00</span></li>
+    </ul>
+    <p class="v-note">Walk-ins welcome.<br>Bookings for groups 6+ via email.<br>Dog-friendly courtyard available.</p>
+  </div>
+</section>
+
+<!-- ══ CLOSING ══ -->
+<section id="closing">
+  <div class="cl-bg" id="clBg"></div>
+  <div class="cl-tint"></div>
+  <div class="cl-inner">
+    <div class="cl-word" id="clWord">SOL<br>HOUSE</div>
+    <div class="cl-right">
+      <span class="cl-tag">Nourish. Gather. Glow.</span>
+      <p class="cl-copy">Good food.<br>Good coffee.<br>Good days.<br><br>Open daily.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="ft-left">© 2025 Sol House</p>
+  <ul class="ft-links">
+    <li><a href="#about">Story</a></li>
+    <li><a href="#menu-pin">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#visit">Visit</a></li>
+    <li><a href="#">Instagram</a></li>
+  </ul>
+  <p class="ft-credit">Built by Built By Her</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   CURSOR
+═══════════════════════════════════════════ */
+const cur = document.getElementById('cur');
+const curR = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animCur(){
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+  rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+  curR.style.left=rx+'px'; curR.style.top=ry+'px';
+  requestAnimationFrame(animCur);
+})();
+
+/* ═══════════════════════════════════════════
+   NAV COMPACT
+═══════════════════════════════════════════ */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('compact',window.scrollY>80),{passive:true});
+
+/* ═══════════════════════════════════════════
+   WORD REVEAL SETUP
+   Wrap each word in .wr > span
+═══════════════════════════════════════════ */
+function setupWordReveal(el){
+  const words=el.textContent.trim().split(/\s+/);
+  el.innerHTML=words.map(w=>`<span class="wr"><span>${w}</span></span>`).join(' ');
+}
+setupWordReveal(document.getElementById('abHead'));
+
+/* ═══════════════════════════════════════════
+   INTERSECTION OBSERVER — generic reveals
+═══════════════════════════════════════════ */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('fired','in');
+      // stagger menu items
+      if(e.target.classList.contains('menu-item')){
+        const items=document.querySelectorAll('.menu-item');
+        items.forEach((it,i)=>{
+          setTimeout(()=>it.classList.add('in'),i*80);
+        });
+      }
+    }
+  });
+},{threshold:0.15});
+
+document.querySelectorAll('.word-reveal,#abBody,#abStats,.menu-item,#vHead,#vAddr').forEach(el=>io.observe(el));
+
+/* ═══════════════════════════════════════════
+   MAIN SCROLL DRIVER
+   All parallax and pin logic lives here
+═══════════════════════════════════════════ */
+const heroBg   = document.getElementById('heroBg');
+const heroTint = document.getElementById('heroTint');
+const heroWord = document.getElementById('heroWord');
+const heroFoot = document.getElementById('heroFoot');
+const scrollInd= document.getElementById('scrollInd');
+
+const menuBgNum= document.getElementById('menuBgNum');
+const menuList = document.getElementById('menuList');
+const menuItems= document.querySelectorAll('.menu-item');
+const menuPhotos=document.querySelectorAll('.menu-photo');
+
+const abImgEl  = document.getElementById('abImgEl');
+
+const edFar    = document.getElementById('edFar');
+const edQuote  = document.getElementById('edQuote');
+
+const clBg     = document.getElementById('clBg');
+const clWord   = document.getElementById('clWord');
+
+const heroPinEl= document.getElementById('hero-pin');
+const menuPinEl= document.getElementById('menu-pin');
+const editEl   = document.getElementById('editorial');
+const closingEl= document.getElementById('closing');
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function progress(scrollY,start,end){return clamp((scrollY-start)/(end-start),0,1);}
+
+let ticking=false;
+function onScroll(){
+  if(!ticking){requestAnimationFrame(update);ticking=true;}
+}
+function update(){
+  ticking=false;
+  const sy=window.scrollY;
+  const vh=window.innerHeight;
+
+  /* ── HERO PIN ─────────────────────── */
+  const hStart=heroPinEl.offsetTop;
+  const hEnd  =hStart+heroPinEl.offsetHeight-vh;
+  const hP    =progress(sy,hStart,hEnd); // 0→1 over hero pin scroll
+
+  // bg photo: slow parallax + slight zoom out
+  heroBg.style.transform=`translateY(${hP*18}%) scale(${1.05-hP*.05})`;
+
+  // tint darkens as we progress
+  heroTint.style.opacity=0.45+hP*0.3;
+
+  // wordmark: scale down + move up in first 40% of pin
+  const wordP=progress(sy,hStart,hStart+(hEnd-hStart)*.45);
+  const wordScale=lerp(1,0.38,wordP);
+  const wordY    =lerp(0,-38,wordP); // % of viewport
+  heroWord.style.transform=`translateY(calc(-50% + ${wordY}vh)) scale(${wordScale})`;
+  heroWord.style.opacity=lerp(1,0.7,wordP);
+
+  // foot bar: fades in after word shrinks (40-70% of pin)
+  const footP=progress(sy,hStart+(hEnd-hStart)*.42,hStart+(hEnd-hStart)*.68);
+  heroFoot.style.opacity=footP;
+  heroFoot.style.transform=`translateY(${(1-footP)*22}px)`;
+
+  // scroll indicator hides once we start scrolling
+  scrollInd.classList.toggle('hidden',sy>vh*.15);
+
+  /* ── ABOUT IMAGE PARALLAX ──────────── */
+  const abRect=document.getElementById('about').getBoundingClientRect();
+  const abP=clamp((-abRect.top)/(abRect.height),0,1);
+  abImgEl.style.transform=`scale(1.1) translateY(${abP*8}%)`;
+
+  /* ── MENU PIN ─────────────────────── */
+  const mStart=menuPinEl.offsetTop;
+  const mEnd  =mStart+menuPinEl.offsetHeight-vh;
+  const mP    =progress(sy,mStart,mEnd); // 0→1
+
+  // big background number counts up
+  const numIdx=Math.min(Math.floor(mP*7)+1,7);
+  menuBgNum.textContent=String(numIdx).padStart(2,'0');
+  menuBgNum.style.transform=`translateY(calc(-50% + ${mP*4}%))`;
+
+  // active photo switches based on scroll progress
+  const photoIdx=Math.min(Math.floor(mP*6),5);
+  menuPhotos.forEach((ph,i)=>ph.classList.toggle('active',i===photoIdx));
+
+  // highlight active menu row
+  menuItems.forEach((it,i)=>{
+    const active=i===Math.min(Math.floor(mP*7),6);
+    it.style.opacity=active?'1':'0.35';
+    it.style.transform=active?'translateX(8px)':'translateX(0)';
+  });
+
+  /* ── PHOTO SEQUENCE PARALLAX ────────*/
+  const seqInner=document.getElementById('seqInner');
+  const seqRect =seqInner.parentElement.getBoundingClientRect();
+  if(seqRect.top<vh && seqRect.bottom>0){
+    const seqP=clamp((-seqRect.top)/(seqRect.height+vh),0,1);
+    seqInner.style.transform=`translateX(${-seqP*28}%)`;
+    // each child drifts at slightly different rate
+    seqInner.querySelectorAll('.seq-item').forEach((it,i)=>{
+      const drift=(i%2===0)?seqP*3:-seqP*3;
+      it.style.transform=`translateY(${drift}%)`;
+    });
+  }
+
+  /* ── EDITORIAL MULTI-LAYER PARALLAX ─*/
+  const edRect=editEl.getBoundingClientRect();
+  if(edRect.top<vh && edRect.bottom>0){
+    const edP=clamp((-edRect.top+vh*.5)/vh,0,2);
+    // far layer (bg) moves slowest
+    edFar.style.transform=`translateY(${edP*-6}%)`;
+    // text layer moves faster (creates depth)
+    edQuote.style.transform=`translateY(${edP*-3}%)`;
+  }
+
+  /* ── EDITORIAL ELEMENT REVEALS ──────*/
+  const edVisible=edRect.top<vh*.75;
+  document.getElementById('edEye').style.opacity=edVisible?'1':'0';
+  document.getElementById('edEye').style.transform=edVisible?'none':'translateY(16px)';
+  document.getElementById('edEye').style.transition='opacity .8s .1s, transform .8s .1s';
+  document.getElementById('edRule').style.width=edVisible?'36px':'0';
+  document.getElementById('edRule').style.transition='width .9s .3s';
+  document.getElementById('edBody').style.opacity=edVisible?'1':'0';
+  document.getElementById('edBody').style.transform=edVisible?'none':'translateY(20px)';
+  document.getElementById('edBody').style.transition='opacity .9s .4s, transform .9s .4s';
+  document.getElementById('edAttr').style.opacity=edVisible?'0.3':'0';
+  document.getElementById('edAttr').style.transition='opacity 1s .7s';
+
+  /* ── CLOSING SCALE-IN ───────────────*/
+  const clRect=closingEl.getBoundingClientRect();
+  if(clRect.top<vh){
+    const clP=clamp((vh-clRect.top)/vh,0,1);
+    // bg scales from 1.12 toward 1
+    clBg.style.transform=`scale(${lerp(1.12,1,clP)})`;
+    // wordmark drifts up as you scroll in
+    clWord.style.transform=`translateY(${lerp(6,-3,clP)}%)`;
+    clWord.style.opacity=lerp(0,1,clP*2);
+  }
+
+  /* ── GALLERY TITLE PARALLAX ─────────*/
+  const galRect=document.getElementById('gallery').getBoundingClientRect();
+  if(galRect.top<vh){
+    const galP=clamp((vh-galRect.top)/(vh+galRect.height),0,1);
+    document.getElementById('galTitle').style.transform=`translateX(${galP*-2}%)`;
+  }
+}
+
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll(); // initial run
+
+/* ═══════════════════════════════════════════
+   MENU ITEM HOVER → SWITCH PHOTO
+═══════════════════════════════════════════ */
+menuItems.forEach(item=>{
+  item.addEventListener('mouseenter',()=>{
+    const idx=parseInt(item.dataset.photo);
+    menuPhotos.forEach((ph,i)=>ph.classList.toggle('active',i===idx));
+  });
+});
+</script>
+
+</body>
+</html>
