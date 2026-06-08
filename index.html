@@ -87,6 +87,14 @@ body::after{
   transform-origin:center;
   will-change:transform;
 }
+/* second hero layer — coffee photo crossfades in */
+.hero-bg2{
+  position:absolute;inset:0;
+  background:url('cafe3.png') center/cover no-repeat;
+  transform-origin:center;
+  will-change:transform,opacity;
+  opacity:0;
+}
 .hero-tint{
   position:absolute;inset:0;
   background:rgba(26,23,20,.45);
@@ -478,13 +486,49 @@ footer{
   .nav-links{display:none;}
   .nav-ham{display:flex;}
   #hero-pin{height:400vh;}
-  .hero-foot{grid-template-columns:1fr;}
+  .hero-foot{grid-template-columns:1fr;gap:12px;}
   #about{grid-template-columns:1fr;}
   .ab-img{height:55svh;}
   .ab-text{padding:56px 24px;}
-  #menu-pin{height:380vh;}
-  .menu-inner{grid-template-columns:1fr;gap:40px;padding:0 24px;}
-  .menu-right{height:42svh;}
+
+  /* ── MENU MOBILE: photo top half, list bottom half ── */
+  #menu-pin{height:480vh;}
+  #menu-sticky{align-items:stretch;overflow:hidden;}
+  .menu-inner{
+    grid-template-columns:1fr;
+    grid-template-rows:52svh 1fr;
+    gap:0;
+    padding:0;
+    height:100svh;
+    width:100%;
+    align-items:stretch;
+  }
+  /* photo panel — top half, fills correctly */
+  .menu-right{
+    grid-row:1;
+    position:relative;
+    height:52svh;
+    width:100%;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .menu-photo{position:absolute;inset:0;}
+  .menu-photo img{width:100%;height:100%;object-fit:cover;object-position:center;}
+  /* list — bottom half */
+  .menu-left{
+    grid-row:2;
+    padding:16px 24px 20px;
+    display:flex;flex-direction:column;
+    justify-content:flex-start;
+    overflow:hidden;
+  }
+  .menu-title{font-size:2.6rem;margin-bottom:8px;line-height:.9;}
+  .menu-section-label{margin-bottom:6px;}
+  .menu-item{padding:9px 0;}
+  .mi-name{font-size:1.2rem;}
+  .mi-tag{display:none;}
+  .menu-bg-num{display:none;}
+
   .seq-inner{padding:60px 20px;}
   .ed-near{grid-template-columns:1fr;gap:40px;padding:60px 24px;}
   #visit{grid-template-columns:1fr;}
@@ -517,6 +561,7 @@ footer{
 <div id="hero-pin">
   <div id="hero-sticky">
     <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-bg2" id="heroBg2"></div>
     <div class="hero-tint" id="heroTint"></div>
 
     <div class="hero-word" id="heroWord">
@@ -780,6 +825,7 @@ document.querySelectorAll('.word-reveal,#abBody,#abStats,.menu-item,#vHead,#vAdd
    All parallax and pin logic lives here
 ═══════════════════════════════════════════ */
 const heroBg   = document.getElementById('heroBg');
+const heroBg2  = document.getElementById('heroBg2');
 const heroTint = document.getElementById('heroTint');
 const heroWord = document.getElementById('heroWord');
 const heroFoot = document.getElementById('heroFoot');
@@ -823,6 +869,11 @@ function update(){
 
   // bg photo: slow parallax + slight zoom out
   heroBg.style.transform=`translateY(${hP*18}%) scale(${1.05-hP*.05})`;
+
+  // bg2 (coffee photo): drifts in from opposite direction, crossfades in during 35–75% of pin
+  const bg2P=progress(sy,hStart+(hEnd-hStart)*.35,hStart+(hEnd-hStart)*.72);
+  heroBg2.style.opacity=bg2P;
+  heroBg2.style.transform=`translateY(${(1-bg2P)*6}%) scale(${1.04-bg2P*.04})`;
 
   // tint darkens as we progress
   heroTint.style.opacity=0.45+hP*0.3;
